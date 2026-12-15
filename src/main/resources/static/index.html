@@ -168,83 +168,21 @@
 
       <br>
       <br>
-      
-      <form method="POST" enctype="multipart/form-data"
-            action="import/csv" class="navbar-form navbar-left" ng-show="isCSVMode">
-        <div class="import-csv-description">
-          <p>Import Designs Separately</p>
-        </div>
-        <input type="file" name="inputCSVFiles[]" multiple>
-        <br>
-        <label id="weightLabelCSV" for="weightInputCSV"><h5>Weight:</h5></label>
-        <input id="weightInputCSV" type="number" name="weight" placeholder=0.0>
-        <br>
-        <input type="text" name="outputSpacePrefix" placeholder="outputPrefix"
-               class="form-control" aria-label="..." size="40">
-        <br>
-        <input type="text" name="groupID" placeholder="Group ID"
-               class="form-control" aria-label="..." size="40">
-        <br>
-        <input type="submit" value="Import">
-      </form>
 
-      <form method="POST" enctype="multipart/form-data"
-            action="or/csv" class="navbar-form navbar-left" ng-show="isCSVMode">
-        <div class="import-csv-description-OR">
-          <p>Apply OR operator on Input Designs</p>
-        </div>
-        <input type="file" name="inputCSVFiles[]" multiple>
-        <br>
-        <label id="weightLabelCSVOR" for="weightInputCSVOR"><h5>Weight:</h5></label>
-        <input id="weightInputCSVOR" type="number" name="weight" placeholder=0.0>
-        <br>
-        <input type="text" name="outputSpacePrefix" placeholder="Space ID"
-               class="form-control" aria-label="..." size="40">
-        <br>
-        <input type="text" name="groupID" placeholder="Group ID"
-               class="form-control" aria-label="..." size="40">
-        <br>
-        <input type="submit" value="Import (OR)">
-      </form>
-      
-      <form method="POST" enctype="multipart/form-data"
-            action="merge/csv" class="navbar-form navbar-left" ng-show="isCSVMode">
-        <div class="import-csv-description-MERGE">
-          <p>Apply MERGE operator on Input Designs</p>
-        </div>
-        <input type="file" name="inputCSVFiles[]" multiple>
-        <br>
-        <label id="weightLabelCSVMERGE" for="weightInputCSVMERGE"><h5>Weight:</h5></label>
-        <input id="weightInputCSVMERGE" type="number" name="weight" placeholder=0.0>
-        <br>
-        <input type="text" name="outputSpacePrefix" placeholder="Space ID"
-               class="form-control" aria-label="..." size="40">
-        <br>
-        <input type="text" name="groupID" placeholder="Group ID"
-               class="form-control" aria-label="..." size="40">
-        <br>
-        <input type="text" name="weightTolerance" list="weightToleranceList" placeholder="weight tolerance">
-          <datalist id="weightToleranceList">
-            <option value="0">
-            <option value="1">
-            <option value="2">
-          </datalist>
-        <br>
-        <input type="submit" value="Import (MERGE)">
-      </form>
-
-      <form method="POST" enctype="multipart/form-data"
-            action="partLibrary/csv" class="navbar-form navbar-left" ng-show="isCSVMode">
-        <div class="import-csv-description-PartLibrary">
-          <p>Import Part Library from CSV</p>
-        </div>
-        <input type="file" name="inputCSVFile[]" multiple>
-        <br>
-        <label id="namePartLibrary" for="namePartLibrary"><h5>Name:</h5></label>
-        <input id="namePartLibrary" type="text" name="partLibraryName" placeholder="Name">
-        <br>
-        <input type="submit" value="Import (Part Library)">
-      </form>
+      <div id="btn-holder">
+        <span class="circle-float-btn" id="csv-design-space-btn">
+          <span class="icon-stack">
+            <i class="fa fa-file btn-img" style="font-size: 52px; line-height: 50px;"></i>
+            <span class="icon-label">Design</span>
+          </span>
+        </span>
+        <span class="circle-float-btn" id="csv-part-library-btn">
+          <span class="icon-stack">
+            <i class="fa fa-file btn-img" style="font-size: 52px; line-height: 50px;"></i>
+            <span class="icon-label">Part Library</span>
+          </span>
+        </span>
+      </div>
     </div>
 
     <div id="GENERATOR" class="tab-pane fade">
@@ -268,114 +206,13 @@
         <a href="/data/goldbarGenerator/example.csv" download class="example-link">Download Example GOLDBAR Generator CSV</a>
         <br>
       </div>
-
-      <form id="goldbarForm" method="POST" enctype="multipart/form-data"
-            action="goldbarGen/generator" class="navbar-form navbar-left" ng-show="isCSVMode">
-        <input type="file" name="inputCSVFiles[]">
-        <br>
-        <input type="text" name="rules" placeholder="rules, comma separated (ex: R,B,T,I,goldbar) or 'all'"
-               class="form-control" aria-label="..." size="40">
-        <br>
-        <input type="text" name="lengths" placeholder="lengths, comma separated (ex: 3,4,5)"
-               class="form-control" aria-label="..." size="40">
-        <br>
-        <input type="text" name="outputSpacePrefix" placeholder="outputPrefix"
-               class="form-control" aria-label="..." size="40">
-        <br>
-        <input type="text" name="groupID" placeholder="Group ID"
-               class="form-control" aria-label="..." size="40">
-        <br>
-        <label for="verify">Verify?</label>
-        <select id="verify" name="verify">
-          <option value="false">No</option>
-          <option value="true">Yes</option>
-        </select>
-        <br>
-        <label for="direction">Direction?:</label>
-        <select id="direction" name="direction">
-            <option value="Forward Only">Forward Only</option>
-            <option value="Reverse Only">Reverse Only</option>
-            <option value="Forward or Reverse">Forward or Reverse</option>
-        </select>
-        <br>
-               
-        <input type="submit" value="GOLDBAR Generator">
-      </form>
-      <script type="module">
-        import * as knox from "./js/knox.js";
-        document.getElementById('goldbarForm').addEventListener('submit', function(event) {
-            event.preventDefault(); // Prevent the default form submission
-          
-            // Gather form data
-            const formData = new FormData(this);
-            const rules = formData.get('rules');
-            const lengths = formData.get('lengths');
-            const verify = formData.get('verify');
-            const direction = formData.get('direction');
-            const outputSpacePrefix = formData.get('outputSpacePrefix');
-            const groupID = formData.get('groupID');
-            const files = formData.getAll('inputCSVFiles[]').map(file => file.name).join(', ');
-
-            // Show SweetAlert confirmation
-            swal({
-                title: "Confirm GOLDBAR Generator Submission",
-                text: `Rules: ${rules}\nLengths: ${lengths}\nVerify: ${verify}\nDirection: ${direction}\nSpace ID: ${outputSpacePrefix}\nGroup ID: ${groupID}\nFiles: ${files}`,
-                icon: "warning",
-                buttons: true,
-                dangerMode: true,
-            })
-            .then((willSubmit) => {
-                if (willSubmit) {
-                    // If the user confirms, submit the form
-                    fetch('goldbarGen/generator', {
-                        method: 'POST',
-                        body: formData
-                    })
-                    .then(response => response.json())
-                    .then(data => {
-                        // Display the data from the POST request
-
-                        // Inputs
-                        let categories = data.categories;
-                        let weight = 0.0;
-                        let error = "";
-                        let rules = [];
-
-                        // Update GOLDBAR Tab with results
-                        knox.setGOLDBARTab(data.goldbar, data.categories, outputSpacePrefix);
-
-                        Object.entries(data.goldbar).forEach(([key, goldbar]) => {
-                        //replace all spaces and special characters for SBOL
-                        let designName = outputSpacePrefix + key;
-                        designName = designName.replace(/[^A-Z0-9]/ig, "_");
-                        rules.push(designName);
-
-                        });
-
-                        if (verify === "true") {
-                          knox.verifyRules(rules, outputSpacePrefix + "_Verification", groupID + "_Verification");
-                        }
-
-                        swal({
-                            title: "GOLDBAR and Categories",
-                            text: `See GOLDBAR and Categories in GOLDBAR Tab \nGOLDBAR:\n${JSON.stringify(data.goldbar)}\n\nCategories:\n${data.categories}\n\n${error}`,
-                            icon: "success",
-                        });
-                    })
-                    .catch(error => {
-                        swal({
-                            title: "Error",
-                            text: `Submission failed: ${error}`,
-                            icon: "error",
-                        });
-                    });
-                } else {
-                    swal("Your form submission was cancelled!");
-                }
-            });
-        });
-      </script>
+      <div id="btn-holder">
+        <span class="circle-float-btn" id="goldbar-generator-btn">
+          <img id="goldbar-img" class="btn-img" src="img/ic_goldbar.png"/>
+        </span>
+      </div>
     </div>
+
     <!--div id="Eugene" class="tab-pane fade">
       <form method="POST" enctype="multipart/form-data"
             action="import/eugene" class="navbar-form navbar-left" ng-show="isEugeneMode">
@@ -383,57 +220,44 @@
         <input type="submit" value="Import">
       </form>
     </div-->
+
     <div id="SBOL" class="tab-pane fade">
       <div class="import-sbol-description">
+        <br>
+        <br>
         <p>
-          Import Design Spaces using Combinatorial SBOL files
+          Import Design Spaces using Combinatorial SBOL files with the Button below!
         </p>
       </div>
       <br>
-      <form method="POST" enctype="multipart/form-data"
-            action="sbol/import" class="navbar-form navbar-left" ng-show="isSBOLMode">
-        <input type="file" name="inputSBOLFiles[]" multiple>
-        <br>
-        <label id="weightLabelSBOL" for="weightInputSBOL"><h5>Weight:</h5></label>
-        <input id="weightInputSBOL" type="number" name="weight" placeholder=0.0>
-        <br>
-        <input type="text" name="outputSpaceID" placeholder="Output Space ID"
-               class="form-control" aria-label="..." size="40">
-        <br>
-        <input type="text" name="groupID" placeholder="Group ID"
-               class="form-control" aria-label="..." size="40">
-        <br>
-        <label id="sbolVersionLabel" for="sbolVersionInput"><h5>Input SBOL Version (sbol2 or sbol3):</h5></label>
-        <input id="sbolVersionInput" type="text" name="sbolVersion" placeholder="sbol2">
-        <br>
-        <input type="submit" value="Import">
-      </form>
+      <div id="btn-holder">
+        <span class="circle-float-btn" id="import-sbol-btn">
+          <img id="sbol-img" class="btn-img" src="img/SBOL-Logo-Icon-Green.svg"/>
+        </span>
+      </div>
     </div>
 
     <div id="SEQCOMPILER" class="tab-pane fade">
-      <br>
-      <br>
-      <a href="https://ctrsd-simulator.readthedocs.io/en/latest/SeqCompiler.html" target="_blank">SeqCompiler Documentation</a>
-      <br>
-      <br>
-      <form method="POST" enctype="multipart/form-data"
-            action="seqcompiler/compile/excel" class="navbar-form navbar-left" ng-show="isCSVMode">
-        <div class="import-csv-description-PartLibrary">
-          <p>Import Seq Compiler Excel</p>
-        </div>
-        <input type="file" name="inputCSVFile[]">
+      <div class="seq-compiler-description">
+        <p>The Sequence Compiler allows you to compile ctRSD circuits or circuit components.</p>
         <br>
-        <label id="outputSpacePrefix" for="outputSpacePrefix"><h5>Output Space Prefix:</h5></label>
-        <input id="outputSpacePrefix" type="text" name="outputSpacePrefix" placeholder="Output Space Prefix">
+        <a href="https://ctrsd-simulator.readthedocs.io/en/latest/SeqCompiler.html" target="_blank">SeqCompiler Documentation</a>
         <br>
-        <label id="groupID" for="groupID"><h5>Group ID:</h5></label>
-        <input id="groupID" type="text" name="groupID" placeholder="Group ID">
         <br>
-        <input type="submit" value="Import (Seq Compiler Excel)">
-      </form>
+        <p>Available Compilation Options Below:
+          <br>"Compile Excel" : Compile Multiple ctRSD circuits from an Excel workbook with the option to also build the part library. 
+          <br>"Compile Component" : Compile individual ctRSD circuit components.
+        </p>
+        <br>
+        <!--a href="/data/goldbarGenerator/example.csv" download class="example-link">Download Example GOLDBAR Generator CSV</a-->
+        <br>
+      </div>
       <div id="btn-holder">
+        <span class="circle-float-btn" id="seqcompiler-excel-btn">
+          <i class="fa fa-file-excel-o btn-img" style="font-size: 50px; line-height: 50px;"></i>
+        </span>
         <span class="circle-float-btn" id="seqcompiler-btn">
-          <i class="fa fa-cogs btn-img" style="font-size: 50px; line-height: 50px;"></i>
+          <i class="fa fa-bars btn-img" style="font-size: 50px; line-height: 50px;"></i>
         </span>
       </div>
     </div>
@@ -585,10 +409,14 @@
   <a id="make-commit-tooltip">Save as New Commit</a>
   <a id="make-branch-tooltip">Save as New Branch</a>
 
+  <a id="csv-design-space-tooltip">Import CSV to Design Space</a>
+  <a id="csv-part-library-tooltip">Import CSV to Part Library</a>
+
   <a id="apply-operators-tooltip">Apply Operators</a>
   <a id="enumerate-designs-tooltip">Enumerate / Sample</a>
 
   <a id="export-sbol-tooltip">Export as SBOL</a>
+  <a id="import-sbol-tooltip">Import SBOL</a>
 
   <a id="graph-score-tooltip">Graph Score</a> 
   <!--a id="best-path-tooltip">Best Path</a-->
@@ -598,6 +426,7 @@
   <a id="rename-design-space-tooltip">Rename Design</a>
 
   <a id="goldbar-tooltip">Get GOLDBAR</a>
+  <a id="goldbar-generator-tooltip">GOLDBAR Generator</a>
 
   <a id="show-sbol-tooltips">Show SBOL Tooltips</a>
 
@@ -619,7 +448,8 @@
 
   <a id="delete-part-library-tooltip">Delete Part Library</a>
 
-  <a id="seqcompiler-tooltip">Compile</a>
+  <a id="seqcompiler-excel-tooltip">Compile Excel</a>
+  <a id="seqcompiler-tooltip">Compile Component</a>
 </div>
 
 <footer>

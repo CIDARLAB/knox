@@ -162,7 +162,9 @@ public class SeqCompilerController {
     public ResponseEntity<String> compileSequenceExcel(
             @RequestParam(value = "outputSpacePrefix", required = true) String outputSpacePrefix,
             @RequestParam(value = "groupID", required = true) String groupID,
-            @RequestParam(value = "inputCSVFile[]", required = true) MultipartFile file
+            @RequestParam(value = "inputExcelFile[]", required = true) MultipartFile file,
+            @RequestParam(value = "inputDomainsFile[]", required = false) MultipartFile domains_file,
+            @RequestParam(value = "makePartLibrary", required = false, defaultValue = "true") boolean makePartLibrary
     ) {
         long startTime = System.nanoTime();
         LOG.info("Received seqcompile EXCEL request:");
@@ -210,16 +212,18 @@ public class SeqCompilerController {
                 .map(part -> part.get("part_sequence"))
                 .collect(Collectors.toList());
 
-            experimentService.createPartLibrary(
-                groupID, 
-                componentIDs, 
-                componentRoles, 
-                componentSequences,
-                null, 
-                null, 
-                null, 
-                null
-            );
+            if (makePartLibrary) {
+                experimentService.createPartLibrary(
+                    groupID, 
+                    componentIDs, 
+                    componentRoles, 
+                    componentSequences,
+                    null, 
+                    null, 
+                    null, 
+                    null
+                );
+            }
 
         } catch (Exception e) {
             LOG.error("Error processing Excel file: {}", e.getMessage(), e);
@@ -309,6 +313,9 @@ public class SeqCompilerController {
                     .head(WeightDTO.class)
                     .sheet(weightsSheetName)
                     .doReadSync();
+
+            // close the input stream
+            file.getInputStream().close();
 
             return weights.stream()
                     .map(WeightDTO::getWeights)

@@ -22,6 +22,7 @@ const endpoints = {
   PARTLIBRARYCATEGORIES: "/partLibrary/categories",
   D3GRAPHPARTLIBRARY: "/partLibrary/graph/d3",
   PARTLIBRARY: "/partLibrary",  //get vs delete
+  PARTLIBRARYCSV: "/partLibrary/csv",
   EXPERIMENT: "/experiment",  //post vs get vs delete
   ENUMERATE: "/designSpace/enumerate",
   ENUMERATECSV: "/designSpace/enumerateCSV",
@@ -30,6 +31,10 @@ const endpoints = {
   BESTPATH: "/designSpace/bestPath",
   CREATESAMPLESPACE: "/designSpace/createSampleSpace",
   PARTANALYTICS: "/designSpace/partAnalytics",
+
+  SEPERATECSV: "/import/csv",
+  ORCSV: "/or/csv",
+  MERGECSV: "/merge/csv",
 
   RULEEVAL: "/rule/evaluate",
   LISTEVALUATION: "/rule/listEvaluations",
@@ -50,15 +55,18 @@ const endpoints = {
   DELETEGROUP: "/designSpace/deleteGroup",
 
   SBOL: "/designSpace/SBOL",
+  IMPORTSBOL: "/sbol/import",
   GOLDBAR: "/goldbar/import",
   GETGOLDBAR: "/goldbar",
   GOLDBARTOSBOL: "/goldbar/toSBOL",
+  GOLDBARGENERATOR: "/goldbarGen/generator",
 
   RUNJOB: "/job/submit",
   JOB: "/job",  //get vs delete,
   STOPTUNE: "/job/stopTuning",
 
-  SEQCOMPILER: "/seqcompiler/compile"  //post
+  SEQCOMPILER: "/seqcompiler/compile",  //post
+  SEQCOMPILEREXCEL: "/seqcompiler/compile/excel"  //post
 };
 
 export const operators = {
@@ -911,6 +919,144 @@ export function seqCompilerCompile(spaceID, groupID, weight, name, Rz, L, term, 
     })
     .catch((err) => {
       swalError("Failed to compile sequence: " + err.message);
+      if (callback) callback(err);
+    });
+}
+
+export function importDesignSpaceCSV(importOption, outputSpacePrefix, groupID, weight, partLibraryFile, designSpaceFile, weightsFile, callback) {
+  const formData = new FormData();
+  formData.append("outputSpacePrefix", outputSpacePrefix);
+  formData.append("groupID", groupID);
+  formData.append("weight", weight);
+  formData.append("inputCSVFiles[]", partLibraryFile);
+  formData.append("inputCSVFiles[]", designSpaceFile);
+  if (weightsFile) {
+    formData.append("inputCSVFiles[]", weightsFile);
+  }
+
+  fetch(endpoints[importOption], {
+    method: "POST",
+    body: formData
+  })
+    .then(async (response) => {
+      if (!response.ok) {
+        throw new Error(await response.text());
+      }
+    })
+    .then((data) => {
+      if (callback) callback(null, data);
+    })
+    .catch((err) => {
+      swalError("Failed to import design space CSV: " + err.message);
+      if (callback) callback(err);
+    });
+}
+
+export function partLibraryCSV(name, file, interactionFile, callback) {
+  const formData = new FormData();
+  formData.append("partLibraryName", name);
+  formData.append("inputCSVFile[]", file);
+
+  if (interactionFile) {
+    formData.append("inputCSVFile[]", interactionFile);
+  }
+
+  fetch(endpoints.PARTLIBRARYCSV, {
+    method: "POST",
+    body: formData
+  })
+    .then(async (response) => {
+      if (!response.ok) {
+        throw new Error(await response.text());
+      }
+    })
+    .then((data) => {
+      if (callback) callback(null, data);
+    })
+    .catch((err) => {
+      swalError("Failed to import part library CSV: " + err.message);
+      if (callback) callback(err);
+    });
+}
+
+export function seqCompilerExcel(outputSpacePrefix, groupID, excelWorkbook, excelDomains, makePartLibrary, callback) {
+  const formData = new FormData();
+  formData.append("outputSpacePrefix", outputSpacePrefix);
+  formData.append("groupID", groupID);
+  formData.append("inputExcelFile[]", excelWorkbook);
+  if (excelDomains) { 
+    formData.append("inputDomainsFile[]", excelDomains); 
+  }
+  formData.append("makePartLibrary", makePartLibrary);
+
+  fetch(endpoints.SEQCOMPILEREXCEL, {
+    method: "POST",
+    body: formData
+  })
+    .then(async (response) => {
+      if (!response.ok) {
+        throw new Error(await response.text());
+      }
+    })
+    .then((data) => {
+      if (callback) callback(null, data);
+    })
+    .catch((err) => {
+      swalError("Failed to compile sequence from Excel: " + err.message);
+      if (callback) callback(err);
+    });
+}
+
+export function importSBOL(outputSpaceID, groupID, weight, sbolVersion, sbolFile, callback) {
+  const formData = new FormData();
+  formData.append("outputSpaceID", outputSpaceID);
+  formData.append("groupID", groupID);
+  formData.append("weight", weight);
+  formData.append("sbolVersion", sbolVersion);
+  formData.append("inputSBOLFiles[]", sbolFile);
+
+  fetch(endpoints.IMPORTSBOL, {
+    method: "POST",
+    body: formData
+  })
+    .then(async (response) => {
+      if (!response.ok) {
+        throw new Error(await response.text());
+      }
+    })
+    .then((data) => {
+      if (callback) callback(null, data);
+    })
+    .catch((err) => {
+      swalError("Failed to import SBOL: " + err.message);
+      if (callback) callback(err);
+    });
+}
+
+export function goldbarGenerator(outputSpacePrefix, groupID, rules, lengths, direction, file, verify, callback) {
+  const formData = new FormData();
+  formData.append("outputSpacePrefix", outputSpacePrefix);
+  formData.append("groupID", groupID);
+  formData.append("rules", rules);
+  formData.append("lengths", lengths);
+  formData.append("inputCSVFiles[]", file);
+  formData.append("verify", verify);
+  formData.append("direction", direction);
+
+  fetch(endpoints.GOLDBARGENERATOR, {
+    method: "POST",
+    body: formData
+  })
+    .then(async (response) => {
+      if (!response.ok) {
+        throw new Error(await response.text());
+      }
+    })
+    .then((data) => {
+      if (callback) callback(null, data);
+    })
+    .catch((err) => {
+      swalError("Failed to run GOLDBAR generator: " + err.message);
       if (callback) callback(err);
     });
 }

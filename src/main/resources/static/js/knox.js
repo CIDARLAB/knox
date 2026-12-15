@@ -98,8 +98,22 @@ const partLibraryBtnIDs = {
   deletePartLibrary: "#delete-part-library-btn"
 };
 
+const csvBtnIDs = {
+  csvDesignSpace: "#csv-design-space-btn",
+  csvPartLibrary: "#csv-part-library-btn"
+};
+
+const goldbarGeneratorBtnIDs = {
+  goldbarGenerator: "#goldbar-generator-btn"
+};
+
+const importSbolBtnIDs = {
+  importSbol: "#import-sbol-btn"
+};
+
 const seqCompilerBtnIDs = {
-  seqCompiler: "#seqcompiler-btn"
+  seqCompiler: "#seqcompiler-btn",
+  seqCompilerExcel: "#seqcompiler-excel-btn"
 };
 
 const exploreBtnIDs = {
@@ -113,8 +127,10 @@ const allBtnIDs = {
   ...experimentBtnIDs,
   ...groupBtnIDs,
   ...partLibraryBtnIDs,
-  ...seqCompilerBtnIDs
-  
+  ...seqCompilerBtnIDs,
+  ...importSbolBtnIDs,
+  ...goldbarGeneratorBtnIDs,
+  ...csvBtnIDs
 };
 
 export const knoxClass = {
@@ -1318,6 +1334,30 @@ function addTooltips(){
     theme: 'tooltipster-noir'
   });
 
+  let csvDesignSpaceBtn = $('#csv-design-space-btn');
+  csvDesignSpaceBtn.tooltipster({
+    content: $('#csv-design-space-tooltip'),
+    side: 'top',
+    interactive: true,
+    theme: 'tooltipster-noir'
+  });
+
+  let csvPartLibraryBtn = $('#csv-part-library-btn');
+  csvPartLibraryBtn.tooltipster({
+    content: $('#csv-part-library-tooltip'),
+    side: 'top',
+    interactive: true,
+    theme: 'tooltipster-noir'
+  });
+
+  let importSbolBtn = $('#import-sbol-btn');
+  importSbolBtn.tooltipster({
+    content: $('#import-sbol-tooltip'),
+    side: 'top',
+    interactive: true,
+    theme: 'tooltipster-noir'
+  });
+
   let renameBtn = $('#rename-btn');
   renameBtn.tooltipster({
     content: $('#rename-design-space-tooltip'),
@@ -1353,6 +1393,14 @@ function addTooltips(){
   let goldbarBtn = $('#goldbar-btn');
   goldbarBtn.tooltipster({
     content: $('#goldbar-tooltip'),
+    side: 'top',
+    interactive: true,
+    theme: 'tooltipster-noir'
+  });
+
+  let goldbarGeneratorBtn = $('#goldbar-generator-btn');
+  goldbarGeneratorBtn.tooltipster({
+    content: $('#goldbar-generator-tooltip'),
     side: 'top',
     interactive: true,
     theme: 'tooltipster-noir'
@@ -1417,6 +1465,14 @@ function addTooltips(){
   let seqCompilerBtn = $('#seqcompiler-btn');
   seqCompilerBtn.tooltipster({
     content: $('#seqcompiler-tooltip'),
+    side: 'top',
+    interactive: true,
+    theme: 'tooltipster-noir'
+  });
+
+  let seqCompilerExcelBtn = $('#seqcompiler-excel-btn');
+  seqCompilerExcelBtn.tooltipster({
+    content: $('#seqcompiler-excel-tooltip'),
     side: 'top',
     interactive: true,
     theme: 'tooltipster-noir'
@@ -1489,6 +1545,387 @@ $('#export-sbol-tooltip').click(() => {
 
   });
 });
+
+bindTooltipToButton(allBtnIDs.csvDesignSpace, '#csv-design-space-tooltip');
+$('#csv-design-space-tooltip').click(() => {
+  let div = document.createElement('div');
+
+  // import options Dropdown
+  let importOptionsDiv = document.createElement('div');
+  let importOptionsDropdown = makeCSVImportOptionsDropdown();
+  makeDiv(importOptionsDiv, importOptionsDropdown, 'Import Options: ', "Select the import options for the design space.");
+
+  // outputSpacePrefix input
+  let outputSpacePrefixDiv = document.createElement('div');
+  let outputSpacePrefixInput = document.createElement('input');
+  makeDiv(outputSpacePrefixDiv, outputSpacePrefixInput, 'Output Space Prefix: ', "Specify the output space prefix for the imported design space.");
+
+  // groupID input
+  let groupIDDiv = document.createElement('div');
+  let groupIDInput = document.createElement('input');
+  makeDiv(groupIDDiv, groupIDInput, 'Group ID: ', "Specify the group ID for the imported Design Space.");
+
+  // weight input
+  let weightDiv = document.createElement('div');
+  let weightInput = document.createElement('input');
+  weightInput.type = 'number';
+  weightInput.value = 0.0;
+  makeDiv(weightDiv, weightInput, 'Weight: ', "Specify the weight for the imported Design Space.");
+
+  // TODO: Weight Tolerance for MERGE - Currently defaults to 0
+
+  // Part Library file input
+  let partLibraryFileInputDiv = document.createElement('div');
+  let partLibraryFileInput = document.createElement('input');
+  partLibraryFileInput.type = 'file';
+  partLibraryFileInput.accept = '.csv';
+  makeDiv(partLibraryFileInputDiv, partLibraryFileInput, 'Select Part Library File (.csv): ', "See example part library CSV for reference."); 
+
+  // Design Space file input
+  let designSpaceFileInputDiv = document.createElement('div');
+  let designSpaceFileInput = document.createElement('input');
+  designSpaceFileInput.type = 'file';
+  designSpaceFileInput.accept = '.csv';
+  makeDiv(designSpaceFileInputDiv, designSpaceFileInput, 'Select Designs File (.csv): ', "See example designs CSV for reference."); 
+
+  // weights file input
+  let weightsFileInputDiv = document.createElement('div');
+  let weightsFileInput = document.createElement('input');
+  weightsFileInput.type = 'file';
+  weightsFileInput.accept = '.csv';
+  makeDiv(weightsFileInputDiv, weightsFileInput, 'Select Weights File - Optional (.csv): ', "Weights file will override above weight input."); 
+
+  // append all
+  div.appendChild(importOptionsDiv);
+  div.appendChild(document.createElement('br'));
+  div.appendChild(outputSpacePrefixDiv);
+  div.appendChild(document.createElement('br'));
+  div.appendChild(groupIDDiv);
+  div.appendChild(document.createElement('br'));
+  div.appendChild(weightDiv);
+  div.appendChild(document.createElement('br'));
+  div.appendChild(document.createElement('br'));
+  div.appendChild(partLibraryFileInputDiv);
+  div.appendChild(document.createElement('br'));
+  div.appendChild(document.createElement('br'));
+  div.appendChild(designSpaceFileInputDiv);
+  div.appendChild(document.createElement('br'));
+  div.appendChild(document.createElement('br'));
+  div.appendChild(weightsFileInputDiv);
+
+  swal({
+    title: "Import Design Space",
+    buttons: true,
+    content: div
+  }).then((confirm) => {
+    if (!confirm) return;
+
+    // loading div shown while the import request is in flight
+    let progressDiv = document.createElement('div');
+    let loadingDiv = document.createElement('div');
+    loadingDiv.appendChild(document.createTextNode("Loading..."));
+    progressDiv.appendChild(loadingDiv);
+    swal({
+      title: "Importing Design Space",
+      content: progressDiv,
+      buttons: false,
+      closeOnClickOutside: false,
+      closeOnEsc: false
+    });
+
+    let importOption = importOptionsDropdown.value;
+    let outputSpacePrefix = outputSpacePrefixInput.value.trim();
+    let groupID = groupIDInput.value.trim();
+    let weight = weightInput.value.trim();
+    let partLibraryfile = partLibraryFileInput.files[0];
+    let designSpaceFile = designSpaceFileInput.files[0];
+    let weightsFile = weightsFileInput.files[0];
+
+    if (!outputSpacePrefix) { swalError("Output Space Prefix is required."); return; }
+    if (!groupID) { swalError("Group ID is required."); return; }
+    if (!partLibraryfile) { swalError("Part Library file is required."); return; }
+    if (!designSpaceFile) { swalError("Design Space file is required."); return; }
+
+    endpoint.importDesignSpaceCSV(importOption, outputSpacePrefix, groupID, weight, partLibraryfile, designSpaceFile, weightsFile, (err, data) => {
+      swal.close();
+      if (!err) {
+        swalSuccess("Design Space imported successfully. Await Saving to database...");
+      }
+    });
+  });
+});
+
+function makeCSVImportOptionsDropdown() {
+  let CSVImportOptionsDropdown = document.createElement('select');
+  CSVImportOptionsDropdown.setAttribute("id", "import-options-dropdown");
+  CSVImportOptionsDropdown.appendChild(new Option("SEPERATE", "SEPERATECSV", true, true));
+  CSVImportOptionsDropdown.appendChild(new Option("OR", "ORCSV"));
+  CSVImportOptionsDropdown.appendChild(new Option("MERGE", "MERGECSV"));
+
+  return CSVImportOptionsDropdown;
+}
+
+bindTooltipToButton(allBtnIDs.csvPartLibrary, '#csv-part-library-tooltip');
+$('#csv-part-library-tooltip').click(() => {
+  let div = document.createElement('div');
+
+  // name input
+  let nameDiv = document.createElement('div');
+  let nameInput = document.createElement('input');
+  makeDiv(nameDiv, nameInput, 'Name: ', "Specify the name for the imported part library.");
+
+  // Part Library file input
+  let fileInputDiv = document.createElement('div');
+  let fileInput = document.createElement('input');
+  fileInput.type = 'file';
+  fileInput.accept = '.csv';
+  makeDiv(fileInputDiv, fileInput, 'Select Part Library File (.csv): ', "See example part library CSV for reference.");
+
+  // Interaction file input
+  let interactionFileInputDiv = document.createElement('div');
+  let interactionFileInput = document.createElement('input');
+  interactionFileInput.type = 'file';
+  interactionFileInput.accept = '.csv';
+  makeDiv(interactionFileInputDiv, interactionFileInput, 'Select Interactions File (.csv): ', "See example interactions CSV for reference."); 
+
+  // append all
+  div.appendChild(nameDiv);
+  div.appendChild(document.createElement('br'));
+  div.appendChild(document.createElement('br'));
+  div.appendChild(fileInputDiv);
+  div.appendChild(document.createElement('br'));
+  div.appendChild(document.createElement('br'));
+  div.appendChild(interactionFileInputDiv);
+
+  swal({
+    title: "Import Part Library",
+    buttons: true,
+    content: div
+  }).then((confirm) => {
+    if (!confirm) return;
+
+    // loading div shown while the import request is in flight
+    let progressDiv = document.createElement('div');
+    let loadingDiv = document.createElement('div');
+    loadingDiv.appendChild(document.createTextNode("Loading..."));
+    progressDiv.appendChild(loadingDiv);
+    swal({
+      title: "Importing Part Library",
+      content: progressDiv,
+      buttons: false,
+      closeOnClickOutside: false,
+      closeOnEsc: false
+    });
+
+    let name = nameInput.value.trim();
+    let file = fileInput.files[0];
+    let interactionFile = interactionFileInput.files[0];
+
+    if (!name) { swalError("Name is required."); return; }
+    if (!file) { swalError("Part Library file is required."); return; }
+
+    endpoint.partLibraryCSV(name, file, interactionFile, (err, data) => {
+      swal.close();
+      if (!err) {
+        swalSuccess();
+      }
+    });
+  });
+});
+
+bindTooltipToButton(allBtnIDs.importSbol, '#import-sbol-tooltip');
+$('#import-sbol-tooltip').click(() => {
+  let div = document.createElement('div');
+
+  // outputSpaceID input
+  let outputSpaceIDDiv = document.createElement('div');
+  let outputSpaceIDInput = document.createElement('input');
+  makeDiv(outputSpaceIDDiv, outputSpaceIDInput, 'Output Space ID: ', "Specify the space ID for the imported SBOL.");
+
+  // groupID input
+  let groupIDDiv = document.createElement('div');
+  let groupIDInput = document.createElement('input');
+  makeDiv(groupIDDiv, groupIDInput, 'Group ID: ', "Specify the group ID for the imported SBOL.");
+
+  // weight input
+  let weightDiv = document.createElement('div');
+  let weightInput = document.createElement('input');
+  weightInput.type = 'number';
+  weightInput.value = 0.0;
+  makeDiv(weightDiv, weightInput, 'Weight: ', "Specify the weight for the imported SBOL.");
+
+  // SBOL Version Dropdown
+  let SBOLVersionDiv = document.createElement('div');
+  let SBOLVersionDropdown = makeSBOLVersionDropdown();
+  makeDiv(SBOLVersionDiv, SBOLVersionDropdown, 'SBOL Version: ', "Select the SBOL version for export.");
+
+  // SBOL files input
+  let fileInputDiv = document.createElement('div');
+  let fileInput = document.createElement('input');
+  fileInput.type = 'file';
+  fileInput.accept = '.xml';
+  makeDiv(fileInputDiv, fileInput, 'Select SBOL File (.xml): ');
+
+  // append all
+  div.appendChild(outputSpaceIDDiv);
+  div.appendChild(document.createElement('br'));
+  div.appendChild(groupIDDiv);
+  div.appendChild(document.createElement('br'));
+  div.appendChild(weightDiv);
+  div.appendChild(document.createElement('br'));
+  div.appendChild(SBOLVersionDiv);
+  div.appendChild(document.createElement('br'));
+  div.appendChild(document.createElement('br'));
+  div.appendChild(fileInputDiv);
+
+  swal({
+    title: "Import SBOL",
+    buttons: true,
+    content: div
+  }).then((confirm) => {
+    if (!confirm) return;
+
+    // loading div shown while the import request is in flight
+    let progressDiv = document.createElement('div');
+    let loadingDiv = document.createElement('div');
+    loadingDiv.appendChild(document.createTextNode("Loading..."));
+    progressDiv.appendChild(loadingDiv);
+    swal({
+      title: "Importing SBOL",
+      content: progressDiv,
+      buttons: false,
+      closeOnClickOutside: false,
+      closeOnEsc: false
+    });
+
+    let outputSpaceID = outputSpaceIDInput.value.trim();
+    let groupID = groupIDInput.value.trim();
+    let weight = weightInput.value;
+    let SBOLVersion = SBOLVersionDropdown.value;
+    let file = fileInput.files[0];
+
+    if (!outputSpaceID) { swalError("Output Space ID is required."); return; }
+    if (!groupID) { swalError("Group ID is required."); return; }
+    if (!file) { swalError("SBOL file is required."); return; }
+
+    endpoint.importSBOL(outputSpaceID, groupID, weight, SBOLVersion, file, (err, data) => {
+      swal.close();
+      if (!err) {
+        swalSuccess();
+      }
+    });
+  });
+});
+
+bindTooltipToButton(allBtnIDs.goldbarGenerator, '#goldbar-generator-tooltip');
+$('#goldbar-generator-tooltip').click(() => {
+  let div = document.createElement('div');
+
+  // rules Input
+  let rulesDiv = document.createElement('div');
+  let rulesInput = document.createElement('input');
+  makeDiv(rulesDiv, rulesInput, 'Rules: ', "Specify the rules for the GOLDBAR generator.");
+
+  // lengths input
+  let lengthsDiv = document.createElement('div');
+  let lengthsInput = document.createElement('input');
+  makeDiv(lengthsDiv, lengthsInput, 'Lengths (Optional): ', "Specify the possible lengths of designs.");
+
+  // Direction DropDown
+  let directionDiv = document.createElement('div');
+  let directionDropdown = makeDirectionDropdown();
+  makeDiv(directionDiv, directionDropdown, 'Orientation: ', "Specify the orientation options for output spaces.");
+
+  // outputSpacePrefix input
+  let outputSpacePrefixDiv = document.createElement('div');
+  let outputSpacePrefixInput = document.createElement('input');
+  makeDiv(outputSpacePrefixDiv, outputSpacePrefixInput, 'Output Space Prefix: ', "Specify the prefix for the output spaces.");
+
+  // groupID input
+  let groupIDDiv = document.createElement('div');
+  let groupIDInput = document.createElement('input');
+  makeDiv(groupIDDiv, groupIDInput, 'Group ID: ', "Specify the group ID for generated GOLDBAR.");
+
+  // verify input
+  let verifyDiv = document.createElement('div');
+  let verifyInput = document.createElement('input');
+  verifyInput.type = 'checkbox';
+  verifyInput.checked = false;
+  makeDiv(verifyDiv, verifyInput, 'Verify: ', "Verify if rules are conflicting by applying the AND1 operation.");
+
+  // CSV files input
+  let fileInputDiv = document.createElement('div');
+  let fileInput = document.createElement('input');
+  fileInput.type = 'file';
+  fileInput.accept = '.csv';
+  makeDiv(fileInputDiv, fileInput, 'Select GOLDBAR Generator File (.csv): ');
+
+  // append all
+  div.appendChild(rulesDiv);
+  div.appendChild(document.createElement('br'));
+  div.appendChild(lengthsDiv);
+  div.appendChild(document.createElement('br'));
+  div.appendChild(directionDiv);
+  div.appendChild(document.createElement('br'));
+  div.appendChild(outputSpacePrefixDiv);
+  div.appendChild(document.createElement('br'));
+  div.appendChild(groupIDDiv);
+  div.appendChild(document.createElement('br'));
+  div.appendChild(verifyDiv);
+  div.appendChild(document.createElement('br'));
+  div.appendChild(fileInputDiv);
+
+  swal({
+    title: "GOLDBAR Generator",
+    buttons: true,
+    content: div
+  }).then((confirm) => {
+    if (!confirm) return;
+
+    // loading div shown while the import request is in flight
+    let progressDiv = document.createElement('div');
+    let loadingDiv = document.createElement('div');
+    loadingDiv.appendChild(document.createTextNode("Loading..."));
+    progressDiv.appendChild(loadingDiv);
+    swal({
+      title: "Running GOLDBAR Generator",
+      content: progressDiv,
+      buttons: false,
+      closeOnClickOutside: false,
+      closeOnEsc: false
+    });
+
+    let outputSpacePrefix = outputSpacePrefixInput.value.trim();
+    let groupID = groupIDInput.value.trim();
+    let rules = rulesInput.value.trim();
+    let lengths = lengthsInput.value.trim();
+    let direction = directionDropdown.value;
+    let verify = verifyInput.checked;
+    let file = fileInput.files[0];
+
+    if (!outputSpacePrefix) { swalError("Output Space Prefix is required."); return; }
+    if (!groupID) { swalError("Group ID is required."); return; }
+    if (!rules) { swalError("Rules are required."); return; }
+    if (!file) { swalError("Part Library file is required."); return; }
+
+    endpoint.goldbarGenerator(outputSpacePrefix, groupID, rules, lengths, direction, file, verify, (err, data) => {
+      swal.close();
+      if (!err) {
+        swalSuccess();
+      }
+    });
+  });
+});
+
+function makeDirectionDropdown(){
+  let directionDropdown = document.createElement('select');
+  directionDropdown.setAttribute("id", "direction-dropdown");
+  directionDropdown.appendChild(new Option("Forward Only", "Forward Only", true, true));
+  directionDropdown.appendChild(new Option("Reverse Only", "Reverse Only"));
+  directionDropdown.appendChild(new Option("Forward or Reverse", "Forward or Reverse"));
+
+  return directionDropdown;
+}
 
 bindTooltipToButton(allBtnIDs.rename, '#rename-design-space-tooltip');
 $('#rename-design-space-tooltip').click(() => {
@@ -3652,6 +4089,10 @@ $('#seqcompiler-tooltip').click(() => {
 
     const downloadGenbank = downloadGenbankCheckbox.checked;
 
+    if (!name) { swalError("Name is required."); return; }
+    if (!spaceID) { swalError("Space ID is required."); return; }
+    if (!groupID) { swalError("Group ID is required."); return; }
+
     endpoint.seqCompilerCompile(
       spaceID, 
       groupID, 
@@ -3665,6 +4106,98 @@ $('#seqcompiler-tooltip').click(() => {
 
   });
 
+});
+
+bindTooltipToButton(allBtnIDs.seqCompilerExcel, '#seqcompiler-excel-tooltip');
+$('#seqcompiler-excel-tooltip').click(() => {
+  let div = document.createElement('div');
+  div.style.maxHeight = "60vh";
+  div.style.overflowY = "auto";
+  div.style.overflowX = "hidden";
+  div.style.paddingRight = "8px";
+
+  // outputSpacePrefix div
+  let outputSpacePrefixDiv = document.createElement('div');
+  let outputSpacePrefixInput = document.createElement('input');
+  makeDiv(outputSpacePrefixDiv, outputSpacePrefixInput, 'Output Space Prefix: ', "Prefix for Space ID");
+
+  // groupID div
+  let groupIDDiv = document.createElement('div');
+  let groupIDInput = document.createElement('input');
+  makeDiv(groupIDDiv, groupIDInput, 'Group ID: ', "Unique identifier for the group of spaces.");
+
+  // Excel Workbook div
+  let excelWorkbookDiv = document.createElement('div');
+  let excelWorkbookInput = document.createElement('input');
+  excelWorkbookInput.type = 'file';
+  excelWorkbookInput.accept = '.xlsx';
+  makeDiv(excelWorkbookDiv, excelWorkbookInput, 'Excel Workbook (.xlsx): ', "Path to the Excel workbook."); 
+
+  // Excel Domains div 
+  let excelDomainsDiv = document.createElement('div');
+  let excelDomainsInput = document.createElement('input');
+  excelDomainsInput.type = 'file';
+  excelDomainsInput.accept = '.xls';
+  makeDiv(excelDomainsDiv, excelDomainsInput, 'Excel Domains - Optional (.xls): ', "Path to the Excel domains."); 
+
+  // Make Part Library div
+  let makePartLibraryDiv = document.createElement('div');
+  let makePartLibraryCheckbox = document.createElement('input');
+  makePartLibraryCheckbox.type = 'checkbox';
+  makePartLibraryCheckbox.checked = true;
+  makeDiv(makePartLibraryDiv, makePartLibraryCheckbox, 'Make Part Library: ', "Whether to create a part library from the imported sequences."); 
+
+  // append all
+  div.appendChild(outputSpacePrefixDiv);
+  div.appendChild(document.createElement('br'));
+  div.appendChild(groupIDDiv);
+  div.appendChild(document.createElement('br'));
+  div.appendChild(makePartLibraryDiv);
+  div.appendChild(document.createElement('br'));
+  div.appendChild(document.createElement('br'));
+  div.appendChild(excelWorkbookDiv);
+  div.appendChild(document.createElement('br'));
+  div.appendChild(document.createElement('br'));
+  div.appendChild(excelDomainsDiv);
+
+  swal({
+    title: "ctRSD Sequence Compiler",
+    buttons: true,
+    content: div
+  }).then((confirm) => {
+    if (!confirm) return;
+
+    // loading div shown while the import request is in flight
+    let progressDiv = document.createElement('div');
+    let loadingDiv = document.createElement('div');
+    loadingDiv.appendChild(document.createTextNode("Loading..."));
+    progressDiv.appendChild(loadingDiv);
+    swal({
+      title: "Importing ctRSD Circuits",
+      content: progressDiv,
+      buttons: false,
+      closeOnClickOutside: false,
+      closeOnEsc: false
+    });
+
+    let outputSpacePrefix = outputSpacePrefixInput.value;
+    let groupID = groupIDInput.value;
+    let excelWorkbook = excelWorkbookInput.files[0];
+    let excelDomains = excelDomainsInput.files[0];
+    let makePartLibrary = makePartLibraryCheckbox.checked;
+
+    if (!outputSpacePrefix) { swalError("Output Space Prefix is required."); return; }
+    if (!groupID) { swalError("Group ID is required."); return; }
+    if (!excelWorkbook) { swalError("Excel Workbook file is required."); return; }
+
+    endpoint.seqCompilerExcel(outputSpacePrefix, groupID, excelWorkbook, excelDomains, makePartLibrary, (err, data) => {
+      swal.close();
+      if (!err) {
+        swalSuccess();
+      }
+    });
+
+  });
 });
 
 // $('#delete-branch-tooltip').click(() => {
