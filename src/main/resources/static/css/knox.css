@@ -793,6 +793,29 @@ VERSION HISTORY SIDEBAR
     margin-top: -1px;
 }
 
+.icon-stack {
+  position: relative;
+  display: inline-block;
+}
+
+.icon-label {
+  position: absolute;
+  top: 60%;              /* nudge down; the file icon's visual center is slightly low */
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 12px;
+  font-weight: bold;
+  color: #fff;           /* use a color that contrasts with the icon */
+  pointer-events: none;  /* clicks pass through to the button */
+}
+
+#sbol-img {
+    width: 52px;
+    height: 52px;
+    margin-left: -7px;
+    margin-top: -1px;
+}
+
 .circle-float-btn img {
     opacity: 0.5;
     -webkit-transition: box-shadow .35s, opacity ease-in-out .35s;
