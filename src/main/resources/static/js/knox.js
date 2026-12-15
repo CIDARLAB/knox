@@ -4316,6 +4316,14 @@ export function swalSuccess(msg = ""){
   });
 }
 
+export function swalCompletion(msg = ""){
+  swal({
+    title: "Completed!",
+    text: msg,
+    icon: "success"
+  });
+}
+
 
 /**************************
  * VERSION HISTORY SIDEBAR
