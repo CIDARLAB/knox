@@ -426,7 +426,7 @@ public class GoldbarGeneration {
 
             String g = new String();
             g = String.format(
-            "(zero-or-more(%2$s) then %1$s then zero-or-more(%2$s)) or (zero-or-more(%2$s))", 
+            "zero-or-more %2$s then zero-or-one(%1$s then zero-or-more %2$s)", 
             handleDirection(part),                  // %1$s = part
             handleDirection("any_except_" + part)   // %2$s = any_except_part
             );
@@ -457,7 +457,7 @@ public class GoldbarGeneration {
 
             String g = new String();
             g = String.format(
-                "(zero-or-more(%2$s) then %1$s then zero-or-more(%3$s)) or (zero-or-more(%3$s))", 
+                "zero-or-one(zero-or-more %2$s then %1$s) then zero-or-more %3$s", 
                 handleDirection(dataSplit[0]),                 // %1$s = parts Before
                 handleDirection("any_except_" + dataSplit[1]), // %2$s = any_except_parts After
                 handleDirection("any_except_" + dataSplit[0])  // %3$s = any_except_parts Before
@@ -494,9 +494,9 @@ public class GoldbarGeneration {
 
             // ... part1 ... part2 then except_part1
             g = String.format(
-                "((zero-or-more(%6$s) then %1$s then zero-or-more(%3$s) then %2$s then zero-or-more(%4$s)) or " + 
-                "(zero-or-more(%6$s) then %2$s then zero-or-more(%3$s) then %1$s then zero-or-more(%5$s)) or " +
-                "(zero-or-more(%3$s)))", 
+                "(zero-or-more %6$s then ((%1$s then zero-or-more %3$s then %2$s then zero-or-more %4$s) or " + 
+                "(%2$s then zero-or-more %3$s then %1$s then zero-or-more %5$s))) or " +
+                "zero-or-more %3$s", 
                 handleDirection(dataSplit[0]),                         // %1$s = parts1 
                 handleDirection(dataSplit[1]),                         // %2$s = parts2  
                 handleDirection("any_except_" + name),                 // %3$s = any_except_parts1andparts2
@@ -536,7 +536,7 @@ public class GoldbarGeneration {
 
             String g = new String();
             g = String.format(
-                "(zero-or-more((%4$s) or (%6$s))) then zero-or-more(%1$s)", 
+                "zero-or-more(%4$s or (%6$s)) then zero-or-more %1$s", 
                 handleDirection(dataSplit[0]),                             // %1$s = parts1 
                 handleDirection(dataSplit[1]),                             // %2$s = parts2  
                 handleDirection("any_except_" + name),                     // %3$s = any_except_parts1andparts2
@@ -574,7 +574,7 @@ public class GoldbarGeneration {
 
             String g = new String();
             g = String.format(
-                "(zero-or-more((%5$s) or (%3$s)))", 
+                "zero-or-more(%5$s or (%3$s))", 
                 handleDirection(dataSplit[0]),                             // %1$s = parts1 
                 handleDirection(dataSplit[1]),                             // %2$s = parts2
                 handleDirection(dataSplit[0] + " then " + dataSplit[1]),   // %3$s = parts1 then parts2  
@@ -613,7 +613,7 @@ public class GoldbarGeneration {
 
             String g = new String();
             g = String.format(
-                "(zero-or-more((%5$s) or (%3$s)))", 
+                "zero-or-more(%5$s or (%3$s))", 
                 handleDirection(dataSplit[0]),                             // %1$s = parts1 
                 handleDirection(dataSplit[1]),                             // %2$s = parts2
                 handleDirection(dataSplit[1] + " then " + dataSplit[0]),   // %3$s = parts2 then parts1  
@@ -637,7 +637,7 @@ public class GoldbarGeneration {
             
             String g = new String();
             g = String.format(
-                "(one-or-more(zero-or-more(%2$s) then %1$s) then zero-or-more(%2$s))", 
+                "one-or-more(zero-or-more %2$s then %1$s) then zero-or-more %2$s", 
                 handleDirection(part),                         // %1$s = parts1 
                 handleDirection("any_except_" + part)          // %2$s = any_except_parts1 
             );
@@ -655,7 +655,7 @@ public class GoldbarGeneration {
             
             String g = new String();
             g = String.format(
-                "zero-or-more(%1$s)", 
+                "zero-or-more %1$s", 
                 handleDirection("any_except_" + part)          // %1$s = any_except_parts1
             );
 
@@ -673,7 +673,7 @@ public class GoldbarGeneration {
             
             String g = new String();
             g = String.format(
-                "zero-or-more(%2$s) then %1$s", 
+                "zero-or-more %2$s then %1$s", 
                 handleDirection(part),                         // %1$s = parts1 
                 handleDirection("any_part_concrete")         // %2$s = any_part_concrete
             );
@@ -692,7 +692,7 @@ public class GoldbarGeneration {
             
             String g = new String();
             g = String.format(
-                "%1$s then zero-or-more(%2$s)", 
+                "%1$s then zero-or-more %2$s", 
                 handleDirection(part),                         // %1$s = parts1 
                 handleDirection("any_part_concrete")         // %2$s = any_part_concrete
             );
@@ -726,9 +726,7 @@ public class GoldbarGeneration {
 
             String g = new String();
             g = String.format(
-                "(zero-or-more(%5$s)) or " +
-                "(zero-or-more(%4$s) then %1$s then zero-or-more(%5$s)) or " +
-                "(zero-or-more(%3$s) then %2$s then zero-or-more(%5$s))", 
+                "zero-or-one((zero-or-more %4$s then %1$s) or (zero-or-more %3$s then %2$s)) then zero-or-more %5$s", 
                 handleDirection(dataSplit[0]),                         // %1$s = parts1 
                 handleDirection(dataSplit[1]),                         // %2$s = parts2
                 handleDirection("any_except_" + dataSplit[0]),         // %3$s = any_except_parts1
@@ -800,8 +798,8 @@ public class GoldbarGeneration {
 
         // goldbar
         String g = new String();
-        g = "(zero-or-one(" + handleDirection("terminator") + 
-            ") then zero-or-more(" + handleDirection("any_except_terminator_leaky") + ") then zero-or-one(" + handleDirection("terminator") + "))";
+        g = "zero-or-one " + handleDirection("terminator") + 
+            " then zero-or-more " + handleDirection("any_except_terminator_leaky") + " then zero-or-one " + handleDirection("terminator");
 
         this.goldbar.put("_LeakyTerminators_Rule_L", g);
 

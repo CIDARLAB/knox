@@ -8,7 +8,12 @@ let testPassR = [
     "(C then B then A)",
     "(B then C then B)",
     "(A)",
-    "(C)"
+    "(C)",
+    "(A then C then B)",
+    "(C then C then A)",
+    "(B)",
+    "(A then C then B then C)",
+    "(B then C then B then A)"
 ];
 let testFailR = [
     // True Fails
@@ -37,7 +42,8 @@ let testPassB = [
     "(A then A then C)",
     "(C then A then A)",
     "(B then B then C)",
-    "(C then B then B)"
+    "(C then B then B)",
+    "(C then C then C)"
 ];
 let testFailB = [
     // True Fails
@@ -61,7 +67,8 @@ let testPassT = [
     "(C then A then A then B)",
     "(C then A then B then B)",
     "(C then B then B then A)",
-    "(A then C then B then C then A then C)"
+    "(A then C then B then C then A then C)",
+    "(C then C then C)"
 ];
 let testFailT = [
     // True Fails
@@ -236,7 +243,9 @@ let testPassO = [
     "(A then C then C)",
     "(B then C then C)",
     "(C then C then A then A then C)",
-    "(C then C then B then B then C)"
+    "(C then C then B then B then C)",
+    "(C then C then C)",
+    "(C)"
 ];
 let testFailO = [
     // True Fails
