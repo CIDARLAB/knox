@@ -18,6 +18,7 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -26,6 +27,7 @@ import org.sbolstandard.core2.SequenceOntology;
 //import org.slf4j.LoggerFactory;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import knox.spring.data.neo4j.analysis.DesignAnalysis;
@@ -901,58 +903,35 @@ public class DesignSpaceService {
 		return mergedCategories;
 	}
 
-	private void saveDesignSpacesParallel(List<DesignSpace> spaces, String groupID) {
+	private CompletableFuture<Void> saveDesignSpacesParallel(List<DesignSpace> spaces, String groupID) {
 		int size = spaces.size();
-		
-		// For small lists, sequential is fine
 		if (size <= 5) {
-			System.out.println("Saving " + size + " design spaces sequentially...");
-			for (DesignSpace space : spaces) {
-				saveAndAssignDesignSpace(groupID, space);
-			}
-			return;
+			spaces.forEach(s -> saveAndAssignDesignSpace(groupID, s));
+			return CompletableFuture.completedFuture(null);
 		}
-		
-		System.out.println("Saving " + size + " design spaces in parallel...");
+
 		long startTime = System.currentTimeMillis();
-		
-		// Limit concurrent DB writes to avoid overwhelming the database
 		int numThreads = Math.min(size, Runtime.getRuntime().availableProcessors() * 2);
 		ExecutorService executor = Executors.newFixedThreadPool(numThreads);
-		
-		java.util.concurrent.atomic.AtomicInteger completed = new java.util.concurrent.atomic.AtomicInteger(0);
-		java.util.concurrent.atomic.AtomicInteger failed = new java.util.concurrent.atomic.AtomicInteger(0);
-		
-		try {
-			List<CompletableFuture<Void>> futures = new ArrayList<>(size);
-			
-			for (DesignSpace space : spaces) {
-				CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
-					try {
-						saveAndAssignDesignSpace(groupID, space);
-						
-						int done = completed.incrementAndGet();
-						if (done % 100 == 0 || done == size) {
-							System.out.printf("Saved %d/%d spaces (%.1f%%)%n", done, size, done * 100.0 / size);
-						}
-					} catch (Exception e) {
-						failed.incrementAndGet();
-						System.err.println("Failed to save space: " + space.getSpaceID() + " - " + e.getMessage());
-					}
-				}, executor);
-				futures.add(future);
-			}
-			
-			// Wait for all to complete
-			CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
-			
-		} finally {
+		AtomicInteger completed = new AtomicInteger(), failed = new AtomicInteger();
+
+		CompletableFuture<?>[] futures = spaces.stream()
+			.map(space -> CompletableFuture.runAsync(() -> {
+				try {
+					saveAndAssignDesignSpace(groupID, space);
+					completed.incrementAndGet();
+				} catch (Exception e) {
+					failed.incrementAndGet();
+					System.err.println("Failed to save space: " + space.getSpaceID() + " - " + e.getMessage());
+				}
+			}, executor))
+			.toArray(CompletableFuture[]::new);
+
+		return CompletableFuture.allOf(futures).whenComplete((r, t) -> {
 			executor.shutdown();
-		}
-		
-		long elapsed = System.currentTimeMillis() - startTime;
-		System.out.printf("Saved %d spaces in %.1f seconds (%.1f spaces/sec), %d failed%n",
-			completed.get(), elapsed / 1000.0, completed.get() / (elapsed / 1000.0), failed.get());
+			System.out.printf("Saved %d spaces in %.1fs, %d failed%n",
+				completed.get(), (System.currentTimeMillis() - startTime) / 1000.0, failed.get());
+		});
 	}
 
 	public void importSBOL(MultipartFile sbolDoc, String outputSpaceID, String groupID, Double weight, String sbolVersion) {
@@ -1376,9 +1355,11 @@ public class DesignSpaceService {
         designSpaceRepository.deleteDesignSpace(targetSpaceID);
     }
 
-	public void deleteDesignSpaceGroup(String groupID) {
+	@Async
+	public CompletableFuture<Void> deleteDesignSpaceGroup(String groupID) {
 		System.out.println("\nDeleting Group: " + groupID + "\n");
 		designGroupRepository.deleteSpacesInGroup(groupID);
+        return CompletableFuture.completedFuture(null);
     }
 
 	public String renameDesignSpace(String targetSpaceID, String newSpaceID) throws DesignSpaceNotFoundException {
