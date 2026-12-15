@@ -895,3 +895,7 @@ VERSION HISTORY SIDEBAR
   width: 22%;
   margin-left: 0%;
 }
+
+.CodeMirror-code .cm-keyword {
+  color: #cb6af8;
+}

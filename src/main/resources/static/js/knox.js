@@ -23,10 +23,37 @@ const THEME = 'ambiance';
 
 let sbolDoc;
 
+const keywords = {
+    "then": true, "one-or-more": true, "zero-or-more": true,
+    "zero-or-one": true, "or": true, "and0": true, "and1": true,
+    "and2": true, "and": true, "merge": true, "reverse-comp": true,
+    "forward-or-reverse": true
+  };
+
+CodeMirror.defineMode("text/x-goldbar", function() {
+  return {
+    startState: function() {
+      return {};
+    },
+    token: function(stream, state) {
+      if (stream.eatSpace()) return null;
+      
+      const word = stream.match(/\b[\w-]+\b/);
+      if (word && keywords[word[0]]) {
+        return "keyword";
+      }
+      
+      if (!word) stream.next();
+      return null;
+    }
+  };
+});
+
 const editors = {
   "specEditor": CodeMirror.fromTextArea(document.getElementById('goldbar-input-0'), {
     lineNumbers: true,
-    lineWrapping:true
+    lineWrapping:true,
+    mode: "text/x-goldbar"
   }),
   "catEditor": CodeMirror.fromTextArea(document.getElementById('categories-0'), {
     lineNumbers: true,
@@ -4160,6 +4187,20 @@ export function getParsedGOLDBARAndCategories(specification, categories) {
     $("#spinner").addClass('hidden');
   }
 
+  let partIDs = pcategories ? Object.keys(pcategories) : [];
+  let ATOMs = parsed ? getGoldbarAtoms(parsed) : [];
+
+  if (ATOMs.length === 0) {
+    swalError("No Atoms found in GOLDBAR");
+  }
+
+  for (let Atom of ATOMs) {
+    if (!partIDs.includes(Atom)) {
+      swalError(`Part ID "${Atom}" not found in Categories`);
+      return 
+    }
+  }
+
   if (Object.entries(pcategories).length === 0 && pcategories.constructor === Object) {
     swalError("No Categories");
   }
@@ -4177,6 +4218,14 @@ export function parseGoldbar(langText) {
   langText = String(langText).replace('\t', ' ');
   langText = langText.trim();
   return langText
+}
+
+export function getGoldbarAtoms(parsed) {
+  // Extract all words (alphanumeric, hyphens, underscores)
+  const words = parsed.match(/\b[\w-]+\b/g) || [];
+  
+  // Filter out keywords and return remaining atoms
+  return words.filter(word => !keywords[word]);
 }
 
 export function verifyRules(inputSpaces, outputSpace, groupID) {
