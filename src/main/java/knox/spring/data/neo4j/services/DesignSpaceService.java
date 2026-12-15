@@ -1424,7 +1424,7 @@ public class DesignSpaceService {
 		Map<String, Map<String, List<String>>> categories = new HashMap<>();
 		for (int i = 0; i < compIDs.size(); i++) {
 			String compID = compIDs.get(i);
-			String compRole = compRoles.get(i);
+			String compRole = convertCSVRole(compRoles.get(i));
 			String orientationString = orientations.get(i);
 
 			Node nextNode = null;
@@ -2178,6 +2178,8 @@ public class DesignSpaceService {
 			return "http://identifiers.org/so/SO:0001953";
 		case "spacer":
 			return "http://identifiers.org/so/SO:0002223";
+		case "ncrna":
+			return "http://identifiers.org/so/SO:0001263";
 		default:
 			return csvRole;
 		}
