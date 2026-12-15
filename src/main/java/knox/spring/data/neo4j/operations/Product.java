@@ -309,17 +309,15 @@ public class Product {
     		
     		Set<Node> tempProductHeads = idToProductNodes.get(tempBlankEdge.getHeadID());
     		
-    		if (tempProductHeads.isEmpty()) {
-    			if (tempBlankEdge.getHead().hasEdges()) {
-    				for (Edge headEdge : tempBlankEdge.getHead().getEdges()) {
-    					if (headEdge.isBlank() && !traversedEdges.contains(headEdge)) {
-    						blankEdgeStack.push(headEdge);
-    					}
-    				}
-    			}
-    		} else {
-    			productHeads.get(productHeads.size() - 1).addAll(tempProductHeads);
-    		}
+    		productHeads.get(productHeads.size() - 1).addAll(tempProductHeads);
+
+			if (tempBlankEdge.getHead().hasEdges()) {
+				for (Edge headEdge : tempBlankEdge.getHead().getEdges()) {
+					if (headEdge.isBlank() && !traversedEdges.contains(headEdge)) {
+						blankEdgeStack.push(headEdge);
+					}
+				}
+			}
     	}
     	
     	return productHeads;
